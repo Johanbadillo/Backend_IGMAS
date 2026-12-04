@@ -20,6 +20,8 @@ public class DetalleCotizacionMapper {
         detalle.setIdCotizacion(cotizacion);
         detalle.setIdCatalogo(catalogoPrecio);
         detalle.setCantidad(request.cantidad());
+        detalle.setPrecioUnitario(catalogoPrecio.getPrecioUnitario());
+        detalle.setVidaUtilMetros(catalogoPrecio.getVidaUtilMetros());
         detalle.setTipoCalculo(request.tipoCalculo());
 
         return detalle;

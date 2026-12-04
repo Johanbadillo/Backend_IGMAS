@@ -20,22 +20,26 @@ public class ObraServiceImpl implements ObraService {
     private final TipoProyectoRepository tipoProyectoRepository;
     private final ConsumoCombustibleRepository consumoCombustibleRepository;
     private final ObraMapper obraMapper;
+    private final EstadoObraServiceImpl estadoObraService;
 
     @Override
     public ObraResponseDTO guardar(ObraRequestDTO request) {
-        return obraMapper.toResponse(obraRepository.save(obraMapper.toEntity(request, buscarTipo(request.idTipoProyecto()), buscarConsumo(request.idConsumoCombustible()))));
+        Obra guardada = obraRepository.save(obraMapper.toEntity(request,
+                buscarTipo(request.idTipoProyecto()), buscarConsumo(request.idConsumoCombustible())));
+        return obraMapper.toResponse(estadoObraService.sincronizar(guardada.getId()));
     }
 
     @Override
-    @Transactional(readOnly = true)
     public List<ObraResponseDTO> listar() {
-        return obraRepository.findAll().stream().map(obraMapper::toResponse).toList();
+        return obraRepository.findAll().stream()
+                .map(obra -> estadoObraService.sincronizar(obra.getId()))
+                .map(obraMapper::toResponse)
+                .toList();
     }
 
     @Override
-    @Transactional(readOnly = true)
     public ObraResponseDTO buscarPorId(Long id) {
-        return obraMapper.toResponse(buscarEntidad(id));
+        return obraMapper.toResponse(estadoObraService.sincronizar(id));
     }
 
     @Override
@@ -47,7 +51,8 @@ public class ObraServiceImpl implements ObraService {
         o.setMetrosPlaneados(request.metrosPlaneados());
         o.setDiasPlaneados(request.diasPlaneados());
         o.setEstado(request.estado());
-        return obraMapper.toResponse(obraRepository.save(o));
+        Obra actualizada = obraRepository.save(o);
+        return obraMapper.toResponse(estadoObraService.sincronizar(id));
     }
 
     @Override

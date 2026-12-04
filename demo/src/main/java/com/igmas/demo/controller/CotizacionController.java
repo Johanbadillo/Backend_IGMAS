@@ -2,6 +2,7 @@ package com.igmas.demo.controller;
 
 import com.igmas.demo.dto.request.CotizacionRequestDTO;
 import com.igmas.demo.dto.response.CotizacionResponseDTO;
+import com.igmas.demo.dto.response.CotizacionResumenResponseDTO;
 import com.igmas.demo.service.impl.CotizacionServiceImpl;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -60,6 +61,16 @@ public class CotizacionController {
     })
     public ResponseEntity<CotizacionResponseDTO> buscarId(@PathVariable Long id) {
         return ResponseEntity.ok().body(cotizacionService.buscarPorId(id));
+    }
+
+    @Operation(summary = "Obtener resumen financiero", description = "Calcula subtotales por rubro, AIU, IVA, gasto real, semaforo, utilidad real y rendimiento")
+    @GetMapping("/{id}/resumen")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Resumen calculado correctamente"),
+            @ApiResponse(responseCode = "404", description = "Cotizacion no encontrada", content = @Content)
+    })
+    public ResponseEntity<CotizacionResumenResponseDTO> resumen(@PathVariable Long id) {
+        return ResponseEntity.ok().body(cotizacionService.resumen(id));
     }
 
     @Operation(summary = "Eliminar cotizacion", description = "Permite eliminar un cotizacion mediante su ID")

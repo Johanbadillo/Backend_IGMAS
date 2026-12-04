@@ -42,8 +42,11 @@ public class DetalleCotizacionServiceImpl implements DetalleCotizacionService {
     public DetalleCotizacionResponseDTO actualizar(Long id, DetalleCotizacionRequestDTO r) {
         DetalleCotizacion d = buscarEntidad(id);
         d.setIdCotizacion(buscarCotizacion(r.idCotizacion()));
-        d.setIdCatalogo(buscarCatalogo(r.idCatalogo()));
+        CatalogoPrecio catalogo = buscarCatalogo(r.idCatalogo());
+        d.setIdCatalogo(catalogo);
         d.setCantidad(r.cantidad());
+        d.setPrecioUnitario(catalogo.getPrecioUnitario());
+        d.setVidaUtilMetros(catalogo.getVidaUtilMetros());
         d.setTipoCalculo(r.tipoCalculo());
         return mapper.toResponse(detalleRepository.save(d));
     }

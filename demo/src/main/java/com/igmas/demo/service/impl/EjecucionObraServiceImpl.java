@@ -19,10 +19,14 @@ public class EjecucionObraServiceImpl implements EjecucionObraService {
     private final EjecucionObraRepository repository;
     private final CotizacionRepository cotizacionRepository;
     private final EjecucionObraMapper mapper;
+    private final EstadoObraServiceImpl estadoObraService;
 
     @Override
     public EjecucionObraResponseDTO guardar(EjecucionObraRequestDTO r) {
-        return mapper.toResponse(repository.save(mapper.toEntity(r, buscarCotizacion(r.idCotizacion()))));
+        Cotizacion cotizacion = buscarCotizacion(r.idCotizacion());
+        EjecucionObra guardada = repository.save(mapper.toEntity(r, cotizacion));
+        estadoObraService.sincronizar(cotizacion.getIdObra().getId());
+        return mapper.toResponse(guardada);
     }
 
     @Override
@@ -40,17 +44,24 @@ public class EjecucionObraServiceImpl implements EjecucionObraService {
     @Override
     public EjecucionObraResponseDTO actualizar(Long id, EjecucionObraRequestDTO r) {
         EjecucionObra e = buscarEntidad(id);
+        Long obraAnterior = e.getIdCotizacion().getIdObra().getId();
         e.setIdCotizacion(buscarCotizacion(r.idCotizacion()));
         e.setDiasReales(r.diasReales());
         e.setMetrosReales(r.metrosReales());
         e.setFechaEjecucion(r.fechaEjecucion());
         e.setObservacion(r.observacion());
-        return mapper.toResponse(repository.save(e));
+        EjecucionObra actualizada = repository.save(e);
+        estadoObraService.sincronizar(obraAnterior);
+        estadoObraService.sincronizar(actualizada.getIdCotizacion().getIdObra().getId());
+        return mapper.toResponse(actualizada);
     }
 
     @Override
     public void eliminar(Long id) {
-        repository.delete(buscarEntidad(id));
+        EjecucionObra ejecucion = buscarEntidad(id);
+        Long idObra = ejecucion.getIdCotizacion().getIdObra().getId();
+        repository.delete(ejecucion);
+        estadoObraService.sincronizar(idObra);
     }
 
     private EjecucionObra buscarEntidad(Long id) {
